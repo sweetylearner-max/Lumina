@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1074412583426",
+    "project_id": "lumina-68cb0",
+    "storage_bucket": "lumina-68cb0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1074412583426:android:54d1d3be1054cd4a6b051b",
+        "android_client_info": {
+          "package_name": "com.example.lumina"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1074412583426-q2m0u8otr7hh7qvi20pvcn0kscu8j07v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.lumina",
+            "certificate_hash": "2d4635445a9a9107fb8c4f980d8278f14df957be"
+          }
+        },
+        {
+          "client_id": "1074412583426-pc4f3sbhb1sai93rp91oqi7lsnub7ema.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDziEZw-NsIqV25w1kWF3zeq88DFyifn0A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1074412583426-pc4f3sbhb1sai93rp91oqi7lsnub7ema.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

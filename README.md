@@ -1,0 +1,177 @@
+# Lumina — Your Life as a Story
+
+A memoir and journaling app powered by Firebase AI Logic hybrid inference.
+Built for the #BuildHybridAI 2026 Hackathon.
+
+> "Just write what happened. We'll tell you who you are."
+
+---
+
+## What Lumina Does
+
+Lumina helps you live your life as a story — with characters who matter,
+emotions that repeat, and moments that define you.
+
+- Write a memory — AI understands it privately on your device
+- See your emotional patterns — built from locally tagged memories
+- Read your life story — cloud AI weaves your memories into a narrative
+- Open a time capsule — meet who you were and see who you became
+
+---
+
+## Hybrid AI Architecture
+
+Every feature was designed around one question: where should this run?
+
+| Feature | Where | Why |
+|---------|-------|-----|
+| Memory tagging | On-device (Gemini Nano) | Fast, private, works offline |
+| The Echo question | On-device (Gemini Nano) | Reads your exact words, finds what matters |
+| PII name extraction | On-device (Gemini Nano) | Names never leave the device |
+| Capsule snapshot | On-device first, cloud fallback | Private by default |
+| Emotion Insights | On-device (pure Dart) | No AI call needed |
+| Tell My Story | Cloud (Gemini) | Deep reasoning needs a large model |
+| Capsule Reveal | Cloud (Gemini) | Comparing life chapters needs depth |
+
+---
+
+## Privacy System — Three Layers
+
+### Layer 1 — On-Device First
+Memory tagging, Echo generation, and PII extraction all run on Gemini Nano
+via Firebase AI Logic with PREFER_ON_DEVICE mode. Data never leaves the
+device on the on-device path.
+
+### Layer 2 — PII Masking Before Cloud
+Before any text reaches the cloud, Gemini Nano runs a named entity
+recognition pass on-device:
+- Ahmed → [Person_1]
+- Sara → [Person_2]
+- The entityMap is stored in device memory only — never sent to Firebase
+- Cloud AI generates using only tokens
+- Real names restored locally after response returns
+
+For Capsule Reveal, both the original memory and new memories use the
+SAME entityMap — so [Person_1] refers to the same person across both
+time periods.
+
+### Layer 3 — User Consent Gate
+Cloud AI is opt-in, not opt-out. Users explicitly choose when memories
+leave their device. Default experience delivers full value on-device only.
+
+---
+
+## Firebase Products Used
+
+| Product | How Used |
+|---------|----------|
+| Firebase AI Logic | Hybrid inference — on-device and cloud routing |
+| Firebase App Check | Every cloud request verified — Play Integrity in production |
+| Firebase Remote Config | Controls model name, PII masking toggle, template IDs |
+| Cloud Firestore | Memory and capsule storage |
+| Firebase Authentication | Google Sign-In |
+| Firebase Performance Monitor | Traces on all 5 AI methods — on-device vs cloud latency |
+| Firebase Analytics | Logs inference source, narrative generated, capsule events |
+| Firebase Crashlytics | Error tracking on all AI and hybrid calls |
+
+---
+
+## Technical Implementation
+
+### Android Hybrid Bridge
+Flutter communicates with Firebase AI Logic Android SDK via a native
+Kotlin MethodChannel bridge:
+
+```kotlin
+Firebase.ai(backend = GenerativeBackend.googleAI())
+    .generativeModel(
+        modelName = modelName,
+        onDeviceConfig = OnDeviceConfig(
+            mode = InferenceMode.PREFER_ON_DEVICE,
+            modelOption = OnDeviceModelOption.PREVIEW_FAST
+        )
+    )
+```
+
+The bridge exposes three methods:
+- `checkOnDeviceAvailability` — checks Gemini Nano status
+- `prepareOnDeviceModel` — downloads and warms up the model
+- `generateHybrid` — runs inference, returns text + inferenceSource
+
+### Firebase Server Prompt Templates
+All cloud AI calls use Firebase Server Prompt Templates — prompts live
+on the server, not inside the app:
+- `lumina-basic-narrative` — literary paragraph about who you are
+- `lumina-rich-narrative` — narrative with pattern intelligence
+- `lumina-capsule-reveal` — journey comparison across time
+
+Templates can be updated instantly without an app store release.
+
+### Firebase Performance Monitoring
+Every AI method is wrapped with a custom trace:
+- `tag_memory` — tracks inference_source attribute (ON_DEVICE / IN_CLOUD)
+- `basic_narrative` — cloud latency
+- `rich_narrative` — cloud latency
+- `capsule_snapshot` — tracks pii_masked attribute
+- `capsule_reveal` — cloud latency
+
+---
+
+## On-Device vs Cloud — What Google Sees
+
+### Google NEVER sees:
+- Real names of any person in any memory
+- Who the user's friends or family are
+- Any personally identifiable person references
+
+### Google DOES see (only with explicit user consent):
+- Anonymous tokens: [Person_1], [Person_2]
+- Emotions and themes (not PII)
+- Aggregated pattern counts (just numbers)
+
+---
+
+## Features
+
+### Write a Memory
+On-device Gemini Nano tags every memory silently:
+- People, emotions, themes, keywords
+- Significance score 1-10
+- Works offline, no data sent
+
+### The Echo
+After every memory — one follow-up question generated on-device.
+Reads the entry AND the extracted tags to find the one detail worth
+exploring. Not a template. A question only your words could produce.
+
+### Emotion Insights
+Bar chart of emotional patterns across 7 days / 30 days / all time.
+Powered entirely by locally tagged data — no AI call needed.
+
+### Tell My Story
+Two modes:
+- On-Device: pattern summary computed locally, instantly, privately
+- Cloud Story: literary narrative with PII masking applied before sending
+
+### Share With Partner
+Memory shared exactly as written — no AI, no processing, no
+interpretation. Because some moments don't need to be understood.
+They just need to be felt.
+
+### Time Capsule
+Seal a memory for the future. Gemini Nano captures who you are now.
+Months later — cloud AI compares who you were to who you became.
+
+---
+
+## Stack
+
+- Flutter (Dart) — mobile app
+- Kotlin — native Android bridge for Firebase AI Logic
+- Firebase AI Logic — hybrid inference SDK
+- GetX — state management
+- Firebase suite — Auth, Firestore, Remote Config, Performance,
+  Analytics, Crashlytics, App Check
+
+---
+
